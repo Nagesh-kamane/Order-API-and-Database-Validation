@@ -510,6 +510,17 @@ footer {
         font-size: 16px
     }
 }
+.sandbox{padding:20px;margin-bottom:18px}
+.work{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:16px}
+.work form{display:flex;align-items:end;gap:12px;margin-bottom:16px}
+.work form label{flex:1}
+.work .primary{width:auto;margin:0}
+.work pre{background:#17213c;color:#ecf3ff;padding:14px;border-radius:8px;max-height:195px;min-height:125px;overflow:auto;white-space:pre-wrap}
+#saved{max-height:154px;overflow:auto;font-size:13px;margin-top:8px}
+.order{padding:7px 0;border-top:1px solid var(--grey);flex-wrap:wrap;gap:6px}
+.order span{margin-right:auto}
+.order button,#refresh{font-size:12px;padding:6px}
+@media(max-width:760px){.work{grid-template-columns:1fr}.work form{flex-wrap:wrap}}
 </style>
 <header><div><div class="brand"><svg viewBox="0 0 32 32" fill="none"><rect x="1" y="1" width="30" height="30" rx="9" fill="#8474ff"/><path d="M8 16l5 5L24 10" stroke="white" stroke-width="3" stroke-linecap="round"/></svg>QA Studio</div><span>Practice data</span></div></header>
 <main id="app"></main>
@@ -577,5 +588,61 @@ function page() {
   list(false);
   $('#docs').innerHTML = '<details><summary>Order API contract</summary><p>POST /orders accepts a whole number from 1 to 5 at ₹250 each. Expect 201 on creation, 400 for malformed JSON and 422 for invalid quantities. GET returns the order. DELETE marks it cancelled and keeps one record, even if repeated. Missing orders return 404.</p></details>';
 }
+async function mountSandbox() {
+  const host = document.createElement('section');
+  host.className = 'sandbox';
+  $('.stats').after(host);
+  if (location.hostname !== '127.0.0.1' || location.protocol !== 'http:') {
+    host.innerHTML = '<strong>Try live orders</strong> · Run <code>python orders.py</code> and open the printed URL to send requests. Below are recorded tests.';
+    return;
+  }
+  host.innerHTML = `<div class="line"><h2>Order sandbox</h2><span class="pill" id="connection">Connecting</span></div>
+    <div class="work"><div><form><label>Units · ₹250 each<input type="number" id="units" step="any" value="2" required></label>
+    <button class="primary">Create order</button></form>
+    <div class="line"><b>Saved orders</b><button id="refresh">Refresh</button></div><div id="saved"></div></div>
+    <div><div class="line"><strong id="endpoint">Last request</strong><span id="response"></span></div>
+    <pre aria-live="polite" id="payload"></pre><p class="muted">Local SQLite data is separate from the recorded tests below.</p></div></div>`;
+  async function send(method='GET', id='', body) {
+    const path = '/orders' + (id ? '/' + id : '');
+    const lock = value => host.querySelectorAll('button').forEach(b => b.disabled = value);
+    lock(true);
+    $('#endpoint').textContent = method + ' ' + path;
+    try {
+      const res = await fetch(path,{method,body:JSON.stringify(body),headers:{'Content-Type':'application/json'}});
+      const result = await res.json();
+      $('#response').innerHTML = '<span class="pill '+(res.ok?'pass':'fail')+'">HTTP '+res.status+'</span>';
+      $('#payload').textContent = JSON.stringify(result,null,2);
+      const rows = method==='GET' && !id ? result : await (await fetch('/orders')).json();
+      if (!Array.isArray(rows)) throw new Error();
+      $('#connection').textContent='Local API connected';
+      $('#saved').replaceChildren();
+      if (!rows.length) $('#saved').textContent='Create your first order to inspect or cancel it.';
+      for (const row of rows) {
+        const el = document.createElement('div');
+        el.className='line order';
+        const label=document.createElement('span');
+        label.textContent='#'+row.id+' · ₹'+row.total+' · '+row.state;
+        el.append(label);
+        for (const action of ['GET','DELETE']) {
+          const btn=document.createElement('button');
+          btn.textContent=action==='GET'?'Inspect':(row.state==='open'?'Cancel':'Retry cancel');
+          btn.onclick=()=>send(action,row.id);
+          el.append(btn);
+        }
+        $('#saved').append(el);
+      }
+    } catch {
+      $('#connection').textContent='Disconnected';
+      $('#payload').textContent='Start python orders.py and open its printed URL.';
+      $('#response').replaceChildren();
+      $('#saved').replaceChildren();
+    } finally { lock(false); }
+  }
+  $('#refresh').onclick=()=>send();
+  $('form').onsubmit=e=>{e.preventDefault();send('POST','',{quantity:Number($('#units').value)})};
+  await send();
+}
 page();
+mountSandbox();
+
 </script></html>

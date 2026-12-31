@@ -4,11 +4,25 @@ An integration test suite for a local order service. Each test sends an HTTP req
 
 **Python 3.10+ · unittest · HTTP · JSON · SQLite**
 
+[Download the project ZIP](https://github.com/Nagesh-kamane/Order-API-and-Database-Validation/archive/refs/heads/main.zip) · Extract it and open `index.html` in your browser.
+
 ![Order API results showing the repeated cancellation response and persisted order](preview.png)
+
+## Try a live order
+
+Run `python orders.py` with Python 3.10+ and open the exact loopback URL printed in your terminal. The server binds to a free port on 127.0.0.1. No API keys or external packages are needed.
+
+1. Create a two-unit order. Check HTTP 201, the open state and ₹500 total.
+2. Submit six units. Expect HTTP 422 and an unchanged list of orders.
+3. Cancel the first order and click **Retry cancel**. Refresh the page and inspect the saved order. The same ID should still have a single cancelled record.
+
+The sandbox sends real HTTP requests. The table underneath it shows a separate reference run. Opening the HTML file directly gives access to the reference run only. You can also use `GET /orders` to list records, newest first.
+
+Press Ctrl+C to stop and discard the temporary database. For repeat sessions, start with `python orders.py --db demo.db`. Use a dedicated demo file. This service is for local experiments with synthetic records and has no production authentication layer.
 
 ## Verified results
 
-All **14 tests passed** on the supplied implementation. The [run evidence](api_results.json) records the request, expected and observed status, response body and saved rows. Open [index.html](index.html) locally to filter the saved results by HTTP method.
+All **14 reference tests passed** on the supplied implementation. The [run evidence](api_results.json) records the request, expected and observed status, response body and saved rows. Open [index.html](index.html) locally to filter the saved results by HTTP method.
 
 | Operation | Cases | Expected behavior |
 | --- | ---: | --- |
@@ -21,11 +35,14 @@ All **14 tests passed** on the supplied implementation. The [run evidence](api_r
 Use Python 3.10 or later with SQLite support. The project uses the standard library and needs no external database or API key.
 
 ```sh
+python -m unittest -v
 python test_orders.py
 python build.py
 ```
 
-The [test runner](test_orders.py) starts the [service](orders.py) on an available loopback port, resets the table before each test and removes the temporary database after the suite. A successful run updates the JSON evidence. The second command embeds it into the offline dashboard.
+The full suite runs 19 tests, including five [sandbox checks](test_sandbox.py) for restarts, independent orders, content types, origin validation and invalid lengths.
+
+The [test runner](test_orders.py) starts the [service](orders.py) on an available loopback port, resets the table before each test and removes the temporary database after the suite. A successful run updates the JSON evidence. The final command embeds it into the offline dashboard.
 
 ## Example · repeated cancellation
 
