@@ -1,0 +1,581 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Order API and Database Validation</title>
+<style>
+* {
+    box-sizing: border-box
+}
+
+body {
+    margin: 0;
+    background: #f6f7fb;
+    color: #17223d;
+    font: 14px/1.5 Arial, sans-serif;
+    --ink: #182343;
+    --sub: #52627e;
+    --grey: #dfe4ee;
+    --purple: #5144cc
+}
+
+main,
+header>div {
+    width: min(1160px, 92%);
+    margin: auto
+}
+
+header {
+    background: #141b38;
+    color: #fff
+}
+
+header>div,
+nav,
+.row,
+.brand,
+.bar,
+.line,
+.item {
+    display: flex;
+    align-items: center
+}
+
+header>div {
+    height: 70px;
+    gap: 60px
+}
+
+.brand {
+    font-size: 20px;
+    letter-spacing: -.7px;
+    font-weight: bold;
+    gap: 10px
+}
+
+.brand svg {
+    width: 31px
+}
+
+nav {
+    height: 100%;
+    gap: 20px
+}
+
+button,
+input,
+select {
+    font: inherit;
+    color: inherit;
+    border: 1px solid #d4daea;
+    border-radius: 8px;
+    background: white;
+    padding: 9px 14px
+}
+
+button,
+select {
+    cursor: pointer
+}
+
+button {
+    font-weight: 600
+}
+
+button:hover {
+    border-color: #847bed
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+    outline: 2px solid #7465ef;
+    outline-offset: 1px
+}
+
+nav button {
+    height: 100%;
+    background: transparent;
+    color: #bbc4da;
+    border: 0;
+    border-radius: 0;
+    border-bottom: 3px solid transparent;
+    padding: 4px 7px 0
+}
+
+nav button[aria-pressed=true] {
+    color: white;
+    border-color: #aa9aff
+}
+
+header span {
+    margin-left: auto;
+    color: #d2d8e9;
+    font-size: 12px
+}
+
+header span:before {
+    content: '◆';
+    color: #ab9cff;
+    margin-right: 8px
+}
+
+main {
+    padding: 30px 0
+}
+
+h1,
+h2,
+p,
+h3 {
+    margin: 0
+}
+
+h1 {
+    font-size: 30px;
+    letter-spacing: -1px;
+    line-height: 1.3
+}
+
+h2 {
+    font-size: 18px;
+    letter-spacing: -.5px
+}
+
+h3 {
+    font-size: 14px
+}
+
+p {
+    color: var(--sub);
+    margin-top: 5px
+}
+
+.row,
+.bar,
+.line {
+    justify-content: space-between;
+    gap: 12px
+}
+
+.row {
+    margin-bottom: 23px
+}
+
+.bar {
+    padding: 17px 20px;
+    border-bottom: 1px solid var(--grey)
+}
+
+.pill {
+    font-size: 12px;
+    display: inline-block;
+    border-radius: 6px;
+    padding: 3px 9px;
+    font-weight: 600;
+    background: #eef0fc;
+    color: var(--purple)
+}
+
+.pass {
+    color: #067459;
+    background: #dff6ee
+}
+
+.fail {
+    color: #af3545;
+    background: #ffeaed
+}
+
+.stats,
+.grid {
+    display: grid;
+    gap: 18px
+}
+
+.stats {
+    grid-template-columns: repeat(4, 1fr);
+    margin-bottom: 20px
+}
+
+.grid {
+    grid-template-columns: 1.47fr 1fr;
+    align-items: start
+}
+
+section,
+article {
+    min-width: 0;
+    background: white;
+    border: 1px solid var(--grey);
+    border-radius: 13px;
+    box-shadow: 0 2px 4px #212c4204
+}
+
+article {
+    padding: 16px 20px;
+    color: var(--sub);
+    font-size: 13px
+}
+
+article b {
+    display: block;
+    color: var(--ink);
+    font-size: 28px;
+    letter-spacing: -1px
+}
+
+article .rail {
+    height: 4px;
+    background: #edf0f7;
+    border-radius: 5px;
+    margin-top: 8px
+}
+
+article i {
+    display: block;
+    border-radius: 5px;
+    height: 100%;
+    background: #6459db
+}
+
+article:nth-child(2) i {
+    background: #179e82
+}
+
+article:nth-child(3) i {
+    background: #e5656e
+}
+
+article:last-child i {
+    background: #4796d6
+}
+
+.list {
+    max-height: 492px;
+    overflow: auto;
+    border-radius: 0 0 13px 13px
+}
+
+.item {
+    gap: 14px;
+    font-size: 13px;
+    text-align: left;
+    width: 100%;
+    border: 0;
+    border-radius: 0;
+    border-bottom: 1px solid #edf0f6;
+    padding: 15px 18px;
+    min-height: 55px
+}
+
+.item:hover,
+.item.chosen {
+    background: #f1f0ff
+}
+
+.item.chosen {
+    box-shadow: inset 3px 0 var(--purple)
+}
+
+.item .pill {
+    margin-left: auto
+}
+
+.mono,
+code,
+pre {
+    font: 12px/1.6 'Courier New', monospace
+}
+
+.mono {
+    color: var(--sub)
+}
+
+.muted {
+    font-size: 12px;
+    color: var(--sub)
+}
+
+.pad {
+    padding: 20px
+}
+
+.pad p {
+    font-size: 13px
+}
+
+.seg {
+    display: flex;
+    border: 1px solid var(--grey);
+    border-radius: 9px;
+    padding: 3px;
+    background: #eaedf5;
+    margin: 17px 0;
+    gap: 2px
+}
+
+.seg button {
+    flex: 1;
+    border: 0;
+    font-size: 13px;
+    background: transparent;
+    color: var(--sub);
+    padding: 8px
+}
+
+.seg .on {
+    color: var(--purple);
+    background: white;
+    box-shadow: 0 1px 3px #b9c4d0
+}
+
+.primary {
+    background: var(--purple);
+    border-color: var(--purple);
+    color: white;
+    width: 100%;
+    margin: 15px 0
+}
+
+.primary:hover {
+    background: #4537b4
+}
+
+.pair {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr;
+    gap: 14px
+}
+
+label {
+    font-size: 13px;
+    color: var(--sub)
+}
+
+input {
+    margin-top: 4px;
+    width: 100%;
+    font-size: 15px;
+    color: var(--ink);
+    padding: 9px 10px
+}
+
+.result {
+    background: #f5f7fb;
+    border-radius: 9px;
+    padding: 14px;
+    display: grid;
+    gap: 6px
+}
+
+.result b {
+    font-size: 15px
+}
+
+.under {
+    margin-top: 16px
+}
+
+details {
+    margin-top: 15px;
+    background: white;
+    border: 1px solid var(--grey);
+    border-radius: 10px;
+    padding: 15px 19px
+}
+
+summary {
+    font-weight: bold;
+    cursor: pointer
+}
+
+details p {
+    font-size: 13px
+}
+
+.pad pre {
+    padding: 13px;
+    background: #17213c;
+    color: #e6edff;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    border-radius: 9px;
+    margin: 8px 0 15px
+}
+
+.pad code {
+    font-size: 13px
+}
+
+select {
+    font-size: 13px;
+    padding: 7px 10px
+}
+
+.small {
+    font-size: 13px
+}
+
+.numb {
+    margin-left: auto;
+    font-weight: 400;
+    color: var(--sub)
+}
+
+.numb+.pill {
+    margin: 0
+}
+
+footer {
+    margin-top: 18px;
+    font-size: 12px;
+    color: var(--sub)
+}
+
+@media(max-width:830px) {
+    .grid {
+        grid-template-columns: 1fr
+    }
+
+    .list {
+        max-height: 258px
+    }
+
+    header>div {
+        gap: 25px
+    }
+
+    .stats {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px
+    }
+}
+
+@media(max-width:650px) {
+    header>div {
+        flex-wrap: wrap;
+        height: auto;
+        padding-top: 12px;
+        gap: 6px
+    }
+
+    nav {
+        order: 3;
+        width: 100%;
+        height: 46px;
+        gap: 13px
+    }
+
+    nav button {
+        font-size: 13px;
+        padding: 4px 3px 0
+    }
+
+    main {
+        padding-top: 20px
+    }
+
+    .row {
+        align-items: start;
+        flex-wrap: wrap;
+        margin-bottom: 14px
+    }
+
+    article {
+        padding: 12px 14px
+    }
+
+    h1 {
+        font-size: 25px
+    }
+
+    .item {
+        gap: 9px;
+        padding: 12px;
+        font-size: 12px
+    }
+
+    .bar,
+    .pad {
+        padding: 14px
+    }
+
+    .item .numb {
+        display: none
+    }
+
+    .numb+.pill {
+        margin-left: auto
+    }
+
+    h2 {
+        font-size: 16px
+    }
+}
+</style>
+<header><div><div class="brand"><svg viewBox="0 0 32 32" fill="none"><rect x="1" y="1" width="30" height="30" rx="9" fill="#8474ff"/><path d="M8 16l5 5L24 10" stroke="white" stroke-width="3" stroke-linecap="round"/></svg>QA Studio</div><span>Practice data</span></div></header>
+<main id="app"></main>
+<script>
+const api = [{"name": "Minimum quantity", "method": "POST", "path": "/orders", "body": "{\"quantity\": 1}", "expected": 201, "actual": 201, "response": {"id": 1, "quantity": 1, "total": 250, "state": "open"}, "rows": [{"id": 1, "quantity": 1, "total": 250, "state": "open"}]}, {"name": "Maximum quantity", "method": "POST", "path": "/orders", "body": "{\"quantity\": 5}", "expected": 201, "actual": 201, "response": {"id": 1, "quantity": 5, "total": 1250, "state": "open"}, "rows": [{"id": 1, "quantity": 5, "total": 1250, "state": "open"}]}, {"name": "Standard order", "method": "POST", "path": "/orders", "body": "{\"quantity\": 3}", "expected": 201, "actual": 201, "response": {"id": 1, "quantity": 3, "total": 750, "state": "open"}, "rows": [{"id": 1, "quantity": 3, "total": 750, "state": "open"}]}, {"name": "Zero units", "method": "POST", "path": "/orders", "body": "{\"quantity\": 0}", "expected": 422, "actual": 422, "response": {"error": "quantity must be an integer from 1 to 5"}, "rows": []}, {"name": "Over the limit", "method": "POST", "path": "/orders", "body": "{\"quantity\": 6}", "expected": 422, "actual": 422, "response": {"error": "quantity must be an integer from 1 to 5"}, "rows": []}, {"name": "Fractional units", "method": "POST", "path": "/orders", "body": "{\"quantity\": 1.5}", "expected": 422, "actual": 422, "response": {"error": "quantity must be an integer from 1 to 5"}, "rows": []}, {"name": "Boolean quantity", "method": "POST", "path": "/orders", "body": "{\"quantity\": true}", "expected": 422, "actual": 422, "response": {"error": "quantity must be an integer from 1 to 5"}, "rows": []}, {"name": "Missing quantity", "method": "POST", "path": "/orders", "body": "{}", "expected": 422, "actual": 422, "response": {"error": "quantity must be an integer from 1 to 5"}, "rows": []}, {"name": "Malformed JSON", "method": "POST", "path": "/orders", "body": "{\"quantity\":", "expected": 400, "actual": 400, "response": {"error": "invalid JSON"}, "rows": []}, {"name": "Retrieve an order", "method": "GET", "path": "/orders/1", "body": null, "expected": 200, "actual": 200, "response": {"id": 1, "quantity": 2, "total": 500, "state": "open"}, "rows": [{"id": 1, "quantity": 2, "total": 500, "state": "open"}]}, {"name": "Unknown order", "method": "GET", "path": "/orders/99", "body": null, "expected": 404, "actual": 404, "response": {"error": "order not found"}, "rows": []}, {"name": "Cancel an order", "method": "DELETE", "path": "/orders/1", "body": null, "expected": 200, "actual": 200, "response": {"id": 1, "quantity": 2, "total": 500, "state": "cancelled"}, "rows": [{"id": 1, "quantity": 2, "total": 500, "state": "cancelled"}]}, {"name": "Repeat cancellation", "method": "DELETE", "path": "/orders/1", "body": null, "expected": 200, "actual": 200, "response": {"id": 1, "quantity": 2, "total": 500, "state": "cancelled"}, "rows": [{"id": 1, "quantity": 2, "total": 500, "state": "cancelled"}]}, {"name": "Cancel missing order", "method": "DELETE", "path": "/orders/99", "body": null, "expected": 404, "actual": 404, "response": {"error": "order not found"}, "rows": []}];
+const $ = s => document.querySelector(s),
+  app = $('#app');
+let filter = 'all',
+  apiIndex = 0;
+const escapeHtml = v => String(v).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const status = pass => '<span class="pill ' + (pass ? 'pass">Pass' : 'fail">Fail') + '</span>';
+
+function card(label, n, ratio) {
+  return '<article>' + label + '<b>' + n + '</b><div class="rail"><i style="width:' + ratio * 100 + '%"></i></div></article>'
+}
+
+function download(name, data) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([data], {
+    type: 'text/plain'
+  }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+}
+
+function page() {
+  const rows = api;
+  const passed = rows.filter(r => r.expected === r.actual).length,
+    n = rows.length;
+  app.innerHTML = '<div class="row"><div><h1>' + ('Order API regression') + '</h1><p>' + ('Inspect recorded HTTP responses and compare them with SQLite records.') + '</p></div><button id="export" class="small">↓ &nbsp;Export ' + ('JSON') + '</button></div><div class="stats">' + card('Test cases', n, 1) + card('Passed', passed, passed / n) + card('Failed', n - passed, 1 - passed / n) + card('Pass rate', Math.round(100 * passed / n) + '%', passed / n) + '</div><div class="grid"><section><div class="bar"><h2>' + ('API test results') + '</h2><select aria-label="Filter cases" id="filter">' + ('<option value="all">All methods</option><option>POST</option><option>GET</option><option>DELETE</option>') + '</select></div><div class="list"></div></section><section id="case"></section></div><div id="docs"></div>';
+  $('#export').onclick = () => download('order-api.json', JSON.stringify(rows, null, 2));
+  $('#filter').value = filter;
+  $('#filter').onchange = e => {
+    filter = e.target.value;
+    list(true)
+  };
+
+  function list(reset) {
+    const visible = rows.map((r, i) => [r, i]).filter(([r]) => filter === 'all' || filter === (r.method));
+    if (visible.length && (reset || !visible.some(([, i]) => i === (apiIndex)))) {
+      apiIndex = visible[0][1];
+    }
+    $('.list').innerHTML = visible.map(([r, i]) => '<button class="item" data-i="' + i + '"><span class="mono">' + ('A' + String(i + 1).padStart(2, '0')) + '</span>' + escapeHtml(r.name) + '<span class="numb">' + (r.method + ' · ' + r.actual) + '</span>' + status(r.expected === r.actual) + '</button>').join('') || '<p class="pad">No cases match this filter.</p>';
+    document.querySelectorAll('.item').forEach(el => el.onclick = () => {
+      apiIndex = +el.dataset.i;
+      detail()
+    });
+    detail();
+  }
+
+  function detail() {
+    const i = apiIndex,
+      r = rows[i];
+    document.querySelectorAll('.item').forEach(el => el.classList.toggle('chosen', +el.dataset.i === i));
+    const panel = $('#case');
+    if (!$('.item')) {
+      panel.innerHTML = '<div class="pad">Choose another filter to inspect a test.</div>';
+      return
+    }
+    const prep = r.path === '/orders/1' ? 'Create a two-unit order first.' + (r.name === 'Repeat cancellation' ? ' Cancel it once before repeating the request.' : '') : 'Start with an empty database.';
+    panel.innerHTML = '<div class="bar"><h2>' + r.name + '</h2>' + status(r.actual === r.expected) + '</div><div class="pad"><div class="line"><code>' + r.method + ' ' + r.path + '</code><span class="pill">HTTP ' + r.actual + '</span></div><p>' + prep + '</p>' + (r.body ? '<pre>' + escapeHtml(r.body) + '</pre>' : '') + '<h3 class="under">Response · expected HTTP ' + r.expected + '</h3><pre>' + escapeHtml(JSON.stringify(r.response, null, 2)) + '</pre><h3>Database after request</h3><pre>SELECT * FROM orders ORDER BY id;\n\n' + escapeHtml(r.rows.length ? JSON.stringify(r.rows[0]) : '0 rows') + '</pre><p>Recorded by Python unittest against a local HTTP server. Each test resets the orders table.</p></div>';
+    return
+  }
+  list(false);
+  $('#docs').innerHTML = '<details><summary>Order API contract</summary><p>POST /orders accepts a whole number from 1 to 5 at ₹250 each. Expect 201 on creation, 400 for malformed JSON and 422 for invalid quantities. GET returns the order. DELETE marks it cancelled and keeps one record, even if repeated. Missing orders return 404.</p></details>';
+}
+page();
+</script></html>

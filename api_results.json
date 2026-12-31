@@ -1,0 +1,230 @@
+[
+  {
+    "name": "Minimum quantity",
+    "method": "POST",
+    "path": "/orders",
+    "body": "{\"quantity\": 1}",
+    "expected": 201,
+    "actual": 201,
+    "response": {
+      "id": 1,
+      "quantity": 1,
+      "total": 250,
+      "state": "open"
+    },
+    "rows": [
+      {
+        "id": 1,
+        "quantity": 1,
+        "total": 250,
+        "state": "open"
+      }
+    ]
+  },
+  {
+    "name": "Maximum quantity",
+    "method": "POST",
+    "path": "/orders",
+    "body": "{\"quantity\": 5}",
+    "expected": 201,
+    "actual": 201,
+    "response": {
+      "id": 1,
+      "quantity": 5,
+      "total": 1250,
+      "state": "open"
+    },
+    "rows": [
+      {
+        "id": 1,
+        "quantity": 5,
+        "total": 1250,
+        "state": "open"
+      }
+    ]
+  },
+  {
+    "name": "Standard order",
+    "method": "POST",
+    "path": "/orders",
+    "body": "{\"quantity\": 3}",
+    "expected": 201,
+    "actual": 201,
+    "response": {
+      "id": 1,
+      "quantity": 3,
+      "total": 750,
+      "state": "open"
+    },
+    "rows": [
+      {
+        "id": 1,
+        "quantity": 3,
+        "total": 750,
+        "state": "open"
+      }
+    ]
+  },
+  {
+    "name": "Zero units",
+    "method": "POST",
+    "path": "/orders",
+    "body": "{\"quantity\": 0}",
+    "expected": 422,
+    "actual": 422,
+    "response": {
+      "error": "quantity must be an integer from 1 to 5"
+    },
+    "rows": []
+  },
+  {
+    "name": "Over the limit",
+    "method": "POST",
+    "path": "/orders",
+    "body": "{\"quantity\": 6}",
+    "expected": 422,
+    "actual": 422,
+    "response": {
+      "error": "quantity must be an integer from 1 to 5"
+    },
+    "rows": []
+  },
+  {
+    "name": "Fractional units",
+    "method": "POST",
+    "path": "/orders",
+    "body": "{\"quantity\": 1.5}",
+    "expected": 422,
+    "actual": 422,
+    "response": {
+      "error": "quantity must be an integer from 1 to 5"
+    },
+    "rows": []
+  },
+  {
+    "name": "Boolean quantity",
+    "method": "POST",
+    "path": "/orders",
+    "body": "{\"quantity\": true}",
+    "expected": 422,
+    "actual": 422,
+    "response": {
+      "error": "quantity must be an integer from 1 to 5"
+    },
+    "rows": []
+  },
+  {
+    "name": "Missing quantity",
+    "method": "POST",
+    "path": "/orders",
+    "body": "{}",
+    "expected": 422,
+    "actual": 422,
+    "response": {
+      "error": "quantity must be an integer from 1 to 5"
+    },
+    "rows": []
+  },
+  {
+    "name": "Malformed JSON",
+    "method": "POST",
+    "path": "/orders",
+    "body": "{\"quantity\":",
+    "expected": 400,
+    "actual": 400,
+    "response": {
+      "error": "invalid JSON"
+    },
+    "rows": []
+  },
+  {
+    "name": "Retrieve an order",
+    "method": "GET",
+    "path": "/orders/1",
+    "body": null,
+    "expected": 200,
+    "actual": 200,
+    "response": {
+      "id": 1,
+      "quantity": 2,
+      "total": 500,
+      "state": "open"
+    },
+    "rows": [
+      {
+        "id": 1,
+        "quantity": 2,
+        "total": 500,
+        "state": "open"
+      }
+    ]
+  },
+  {
+    "name": "Unknown order",
+    "method": "GET",
+    "path": "/orders/99",
+    "body": null,
+    "expected": 404,
+    "actual": 404,
+    "response": {
+      "error": "order not found"
+    },
+    "rows": []
+  },
+  {
+    "name": "Cancel an order",
+    "method": "DELETE",
+    "path": "/orders/1",
+    "body": null,
+    "expected": 200,
+    "actual": 200,
+    "response": {
+      "id": 1,
+      "quantity": 2,
+      "total": 500,
+      "state": "cancelled"
+    },
+    "rows": [
+      {
+        "id": 1,
+        "quantity": 2,
+        "total": 500,
+        "state": "cancelled"
+      }
+    ]
+  },
+  {
+    "name": "Repeat cancellation",
+    "method": "DELETE",
+    "path": "/orders/1",
+    "body": null,
+    "expected": 200,
+    "actual": 200,
+    "response": {
+      "id": 1,
+      "quantity": 2,
+      "total": 500,
+      "state": "cancelled"
+    },
+    "rows": [
+      {
+        "id": 1,
+        "quantity": 2,
+        "total": 500,
+        "state": "cancelled"
+      }
+    ]
+  },
+  {
+    "name": "Cancel missing order",
+    "method": "DELETE",
+    "path": "/orders/99",
+    "body": null,
+    "expected": 404,
+    "actual": 404,
+    "response": {
+      "error": "order not found"
+    },
+    "rows": []
+  }
+]
