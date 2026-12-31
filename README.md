@@ -62,6 +62,18 @@ Exactly one row remains. In this service, cancellation preserves the original or
 
 This AI-assisted learning project covers request validation, response contracts and persistence with fictional orders. No production data is used. The tests do not measure concurrency, throughput or deployment readiness.
 
+## Optional browser checks
+
+The browser creates, inspects and cancels orders against a fresh local server. It also submits a rejected quantity, retries cancellation and reloads the list to check persistence.
+
+Run these commands in a virtual environment with Python 3.10+ from the repository root. Playwright is only required for this browser test.
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python check_ui.py
+```
+
 ## License
 
 Released under the [MIT License](LICENSE).
